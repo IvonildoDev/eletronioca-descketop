@@ -1,4 +1,4 @@
-using NewStar.Core.Data;
+﻿using NewStar.Core.Data;
 using NewStar.Core.Models;
 using NewStar.Core.Services;
 
@@ -29,6 +29,37 @@ public class CoreFlowTests : IDisposable
         Assert.Equal(20, S.Parts.List().Count);
         Assert.Equal(10, S.Parts.List(null, "TV").Count);
         Assert.Equal(10, S.Parts.List(null, "Micro-ondas").Count);
+    }
+
+    [Fact]
+    public void Backup_completo_leva_fotos_e_restauracao_devolve_banco_e_fotos()
+    {
+        NewCustomer("Cliente do backup", "111.444.777-35");
+        var foto = Path.Combine(S.Paths.PhotosDir, "os1", "entrada.jpg");
+        Directory.CreateDirectory(Path.GetDirectoryName(foto)!);
+        File.WriteAllText(foto, "foto-original");
+        var zip = S.BackupFull(Path.Combine(_dir, "ext", "b.zip"));
+
+        S.Customers.Save(new Customer { Name = "Depois do backup", Phone = "11987654321" });
+        File.Delete(foto);
+
+        var safety = S.Restore(zip);
+        Assert.True(File.Exists(safety));
+        Assert.Equal("foto-original", File.ReadAllText(foto));
+        var reopened = new AppServices(new AppPaths(_dir));
+        Assert.DoesNotContain(reopened.Customers.List(), c => c.Name == "Depois do backup");
+        Assert.Contains(reopened.Customers.List(), c => c.Name == "Cliente do backup");
+    }
+
+    [Fact]
+    public void Pasta_externa_grava_uma_copia_por_dia()
+    {
+        var ext = Path.Combine(_dir, "externo");
+        Assert.Null(S.ExternalBackupIfDue());
+        S.Settings.SetBackupFolder(ext);
+        Assert.NotNull(S.ExternalBackupIfDue());
+        Assert.Null(S.ExternalBackupIfDue());
+        Assert.Single(Directory.GetFiles(ext, "*.zip"));
     }
 
     Customer NewCustomer(string name = "Carlos Mendes", string? doc = "123.456.789-01") =>

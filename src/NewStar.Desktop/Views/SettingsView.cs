@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -47,7 +47,7 @@ public sealed class SettingsView : UserControl
         {
             TextWrapping = TextWrapping.Wrap, Style = (Style)Application.Current.Resources["Hint"], Margin = new Thickness(0, 0, 0, 10),
             Text = $"Os dados ficam em: {App.S.Paths.Root}\nO sistema faz uma cópia automática por dia (mantém as últimas 14) em \"backups\". " +
-                   "Guarde também uma cópia em pen drive ou na nuvem — se o computador estragar, o backup é o que salva a loja. As fotos ficam na pasta \"fotos\".",
+                   "Guarde também uma cópia em pen drive ou na nuvem — se o computador estragar, o backup é o que salva a loja. O backup manual e o da pasta externa (.zip) incluem as fotos.",
         });
         var buttons = new WrapPanel();
         var now = new Button { Content = "Fazer backup agora…" };
@@ -58,6 +58,23 @@ public sealed class SettingsView : UserControl
         restore.Click += (_, _) => Restore();
         buttons.Children.Add(now); buttons.Children.Add(open); buttons.Children.Add(restore);
         backup.Children.Add(buttons);
+
+        backup.Children.Add(new TextBlock { Text = "Pasta de backup externa (cópia automática diária: banco + fotos)", Style = (Style)Application.Current.Resources["FieldLabel"], Margin = new Thickness(0, 14, 0, 4) });
+        var extBox = new TextBox { Text = App.S.Settings.GetBackupFolder(), IsReadOnly = true, Margin = new Thickness(0, 0, 0, 8) };
+        var extButtons = new WrapPanel();
+        var choose = new Button { Content = "Escolher pasta…" };
+        choose.Click += (_, _) =>
+        {
+            var d = new OpenFolderDialog { Title = "Pasta para o backup diário (pen drive, HD externo ou OneDrive)" };
+            if (d.ShowDialog() != true) return;
+            if (!Ui.Try(() => { App.S.Settings.SetBackupFolder(d.FolderName); App.S.ExternalBackupIfDue(); })) return;
+            extBox.Text = d.FolderName;
+            Ui.Info("Pasta configurada. O sistema grava um backup completo (.zip) nela uma vez por dia, ao abrir, e guarda os últimos 30.");
+        };
+        var clear = new Button { Content = "Desligar" };
+        clear.Click += (_, _) => { if (Ui.Try(() => App.S.Settings.SetBackupFolder(""))) extBox.Text = ""; };
+        extButtons.Children.Add(choose); extButtons.Children.Add(clear);
+        backup.Children.Add(extBox); backup.Children.Add(extButtons);
         root.Children.Add(Dashboards.Section("Cópia de segurança", backup));
 
         Content = new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -65,34 +82,24 @@ public sealed class SettingsView : UserControl
 
     static void BackupNow()
     {
-        var dlg = new SaveFileDialog { Title = "Salvar backup", FileName = $"eletronica-{DateTime.Now:yyyyMMdd-HHmm}.db", Filter = "Banco SQLite (*.db)|*.db" };
+        var dlg = new SaveFileDialog { Title = "Salvar backup", FileName = $"eletronica-{DateTime.Now:yyyyMMdd-HHmm}.zip", Filter = "Backup completo - banco e fotos (*.zip)|*.zip" };
         if (dlg.ShowDialog() != true) return;
-        if (Ui.Try(() => App.S.Db.BackupTo(dlg.FileName))) Ui.Info("Backup salvo em:\n" + dlg.FileName);
+        if (Ui.Try(() => App.S.BackupFull(dlg.FileName))) Ui.Info("Backup salvo em:\n" + dlg.FileName);
     }
 
     static void Restore()
     {
-        var dlg = new OpenFileDialog { Title = "Escolher backup", Filter = "Banco SQLite (*.db)|*.db" };
+        var dlg = new OpenFileDialog { Title = "Escolher backup", Filter = "Backups (*.zip;*.db)|*.zip;*.db" };
         if (dlg.ShowDialog() != true) return;
         if (!Ui.Confirm("Restaurar este backup SUBSTITUI todos os dados atuais (clientes, OS, caixa, estoque).\n" +
                         "Uma cópia dos dados atuais será guardada antes. O sistema vai reiniciar.\n\nContinuar?", "Restaurar backup")) return;
         try
         {
-            if (!IsSqlite(dlg.FileName)) throw new IOException("O arquivo escolhido não é um banco do sistema.");
-            var safety = App.S.Backup(Path.Combine(App.S.Paths.BackupDir, "antes-da-restauracao"));
-            File.Copy(dlg.FileName, App.S.Paths.DatabaseFile, overwrite: true);
-            foreach (var ext in new[] { "-wal", "-shm" }) { var f = App.S.Paths.DatabaseFile + ext; if (File.Exists(f)) File.Delete(f); }
+            var safety = App.S.Restore(dlg.FileName);
             Ui.Info($"Backup restaurado. A cópia dos dados anteriores ficou em:\n{safety}\n\nO sistema será reiniciado.");
             Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true });
             Application.Current.Shutdown();
         }
         catch (Exception ex) { Ui.Error("Não foi possível restaurar: " + ex.Message); }
-    }
-
-    static bool IsSqlite(string path)
-    {
-        var head = new byte[16];
-        using var fs = File.OpenRead(path);
-        return fs.Read(head, 0, 16) == 16 && System.Text.Encoding.ASCII.GetString(head, 0, 15) == "SQLite format 3";
     }
 }

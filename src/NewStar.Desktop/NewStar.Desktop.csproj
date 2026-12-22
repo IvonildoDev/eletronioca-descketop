@@ -16,6 +16,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>1.0.0</Version>
     <Product>Eletrônica New Star</Product>
+    <ApplicationIcon>Assets\logo-icone.ico</ApplicationIcon>
   </PropertyGroup>
 
 </Project>

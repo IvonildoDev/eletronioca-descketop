@@ -71,7 +71,12 @@ Perfis (iguais ao web):
 - `erros.log` — detalhe de erros inesperados
 
 Em *Empresa e Backup* (administrador): editar os dados que saem nos PDFs, fazer backup para pen drive/nuvem e restaurar um backup (guarda uma cópia dos dados atuais antes de substituir).
-**Importante:** guarde cópias fora do computador; o backup diário fica na mesma máquina.
+O backup manual e o da **pasta externa** são `.zip` completos (banco + fotos). Configure a pasta externa (pen drive, HD externo ou OneDrive) em *Empresa e Backup*: o sistema grava 1 cópia por dia ao abrir e guarda as últimas 30. A restauração aceita `.zip` (banco + fotos) e `.db` antigos.
+**Importante:** o backup diário automático em `backups\` fica na mesma máquina; use a pasta externa.
+
+## Licenças
+
+PDFs com QuestPDF na licença *Community* (gratuita para empresas com faturamento anual abaixo de US$ 1 milhão; confirme em questpdf.com/license). Se a empresa ultrapassar esse limite, adquira a licença ou migre para outra biblioteca.
 
 ## Equivalência com o sistema web
 

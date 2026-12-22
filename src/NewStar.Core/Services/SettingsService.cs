@@ -1,4 +1,4 @@
-using NewStar.Core.Data;
+﻿using NewStar.Core.Data;
 using NewStar.Core.Models;
 
 namespace NewStar.Core.Services;
@@ -41,4 +41,10 @@ public class SettingsService
             Set("company.phone", c.Phone); Set("company.email", c.Email); Set("company.address", c.Address); Set("company.hours", c.Hours);
         });
     }
+
+    /// <summary>Pasta externa para a cópia diária (pen drive, OneDrive...). Vazio = desligado.</summary>
+    public string GetBackupFolder() => _db.Run(u => u.First<string>("SELECT value FROM settings WHERE key='backup.external_dir'") ?? "");
+
+    public void SetBackupFolder(string? folder) => _db.Run(u =>
+        u.Exec("INSERT INTO settings(key,value) VALUES('backup.external_dir',@v) ON CONFLICT(key) DO UPDATE SET value=excluded.value", new { v = folder?.Trim() ?? "" }));
 }

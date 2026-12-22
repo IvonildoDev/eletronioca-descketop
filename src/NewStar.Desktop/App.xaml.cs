@@ -13,6 +13,8 @@ public partial class App : Application
 {
     public static AppServices S { get; private set; } = null!;
     public static User User { get; set; } = null!;
+    /// <summary>Aviso exibido após o login (ex.: backup externo falhou).</summary>
+    public static string? Warn { get; set; }
     public static CompanyInfo Company => S.Settings.GetCompany();
 
     protected override void OnStartup(StartupEventArgs e)
@@ -34,6 +36,8 @@ public partial class App : Application
         {
             S = new AppServices(AppPaths.Default());
             DailyBackup();
+            try { S.ExternalBackupIfDue(); }
+            catch (Exception ex) { LogError(ex); Warn = "A cópia na pasta externa de backup falhou (pasta indisponível?). Verifique em Empresa e Backup."; }
         }
         catch (Exception ex)
         {

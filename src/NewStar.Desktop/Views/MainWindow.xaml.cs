@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using NewStar.Core.Models;
@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Current = this;
+        Loaded += (_, _) => { if (App.Warn is { } w && App.User.Role == Roles.Admin) { App.Warn = null; Ui.Error(w); } };
         string[] all = { Roles.Admin, Roles.Atendente, Roles.Tecnico };
         string[] front = { Roles.Admin, Roles.Atendente };
         string[] admin = { Roles.Admin };
