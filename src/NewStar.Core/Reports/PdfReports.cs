@@ -13,9 +13,13 @@ public static class PdfReports
     {
         QuestPDF.Settings.License = LicenseType.Community;
         QuestPDF.Settings.EnableCaching = false;
+        // Desde a 2026.9 o QuestPDF não usa fontes do sistema por padrão e a Lato embutida não vai junto no .exe único.
+        // Windows sempre tem Segoe UI/Arial, então usamos as fontes do sistema.
+        QuestPDF.Settings.UseSystemFonts = true;
+        QuestPDF.Settings.ThrowOnMissingFontFamilies = false; // a Lato reserva do QuestPDF pode faltar; usa Segoe UI/Arial
     }
 
-    const string Font = "Lato";
+    const string Font = "Segoe UI";
     static readonly string Dark = "#0F172A", Muted = "#475569", Accent = "#0284C7";
 
     static string Date(DateTime? d) => d?.ToString("dd/MM/yyyy") ?? "—";
@@ -27,7 +31,7 @@ public static class PdfReports
         {
             page.Size(PageSizes.A4);
             page.Margin(40);
-            page.DefaultTextStyle(t => t.FontFamily(Font).FontSize(9).FontColor(Dark));
+            page.DefaultTextStyle(t => t.FontFamily(Font, "Arial").FontSize(9).FontColor(Dark));
 
             page.Header().Column(col =>
             {
@@ -169,7 +173,7 @@ public static class PdfReports
         {
             page.ContinuousSize(76, Unit.Millimetre);
             page.Margin(8);
-            page.DefaultTextStyle(t => t.FontFamily(Font).FontSize(8).FontColor("#000000"));
+            page.DefaultTextStyle(t => t.FontFamily(Font, "Arial").FontSize(8).FontColor("#000000"));
             page.Content().Column(col => { col.Spacing(2); content(col); });
         })).GeneratePdf();
 
