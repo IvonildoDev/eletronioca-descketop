@@ -1,4 +1,4 @@
-namespace NewStar.Core.Models;
+﻿namespace NewStar.Core.Models;
 
 public static class Roles
 {
@@ -35,6 +35,8 @@ public class User
     public string Role { get; set; } = Roles.Atendente;
     public bool Active { get; set; } = true;
     public bool MustChangePassword { get; set; }
+    /// <summary>Foto de perfil (PNG), opcional.</summary>
+    public byte[]? Avatar { get; set; }
     public DateTime CreatedAt { get; set; }
     public long? TechnicianId { get; set; }
     public string RoleLabel => Roles.Label(Role);

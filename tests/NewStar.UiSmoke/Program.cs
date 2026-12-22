@@ -50,7 +50,7 @@ var thread = new Thread(() =>
 
     var main = new MainWindow { Width = 1280, Height = 800 };
     main.Show();
-    foreach (var route in new[] { "dashboard", "os", "caixa", "clientes", "equipamentos", "estoque", "tecnicos", "financeiro", "usuarios", "config" })
+    foreach (var route in new[] { "dashboard", "os", "caixa", "clientes", "equipamentos", "estoque", "tecnicos", "financeiro", "usuarios", "config", "sobre" })
         Step("tela " + route, () => { main.Navigate(route); Pump(); Pump(); Shot(main, "tela-" + route); });
 
     var os = services.Orders.List().First(); Console.WriteLine($"OS id={os.Id} num={os.OsNumber} total={services.Orders.List().Count}");

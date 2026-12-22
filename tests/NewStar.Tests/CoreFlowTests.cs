@@ -62,6 +62,16 @@ public class CoreFlowTests : IDisposable
         Assert.Single(Directory.GetFiles(ext, "*.zip"));
     }
 
+    [Fact]
+    public void Foto_de_perfil_grava_le_e_remove()
+    {
+        var png = new byte[] { 137, 80, 78, 71, 1, 2, 3 };
+        S.Auth.SetAvatar(_admin, png);
+        Assert.Equal(png, S.Auth.Login(AuthService.DefaultAdminEmail, AuthService.DefaultAdminPassword).Avatar);
+        S.Auth.SetAvatar(_admin, null);
+        Assert.Null(S.Auth.Get(_admin).Avatar);
+    }
+
     Customer NewCustomer(string name = "Carlos Mendes", string? doc = "123.456.789-01") =>
         S.Customers.Save(new Customer { Name = name, Phone = "11987654321", Document = doc });
 

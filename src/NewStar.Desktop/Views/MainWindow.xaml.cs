@@ -39,12 +39,14 @@ public partial class MainWindow : Window
             new("financeiro", "Financeiro & Garantia", "Gestão", admin, () => new FinancialView(), "\uE825"),
             new("usuarios", "Usuários & Acessos", "Administração", admin, () => new UsersView(), "\uE72E"),
             new("config", "Empresa e Backup", "Administração", admin, () => new SettingsView(), "\uE713"),
+            new("sobre", "Sobre o Sistema", "Ajuda", all, () => new AboutView(), "\uE946"),
         };
 
         var user = App.User;
         UserName.Text = user.Name;
         UserRole.Text = user.RoleLabel;
         UserInitials.Text = string.Concat(user.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
+        ShowAvatar();
         var allowed = _routes.Where(r => r.Roles.Contains(user.Role)).ToList();
         int n = 0;
         foreach (var section in allowed.Select(r => r.Section).Distinct())
@@ -126,6 +128,34 @@ public partial class MainWindow : Window
             line.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
         }
         CollapseBtn.Visibility = Visibility.Visible;
+    }
+
+    void ShowAvatar()
+    {
+        var img = Avatar.ToImage(App.User.Avatar);
+        AvatarBox.Background = img is null ? (System.Windows.Media.Brush)FindResource("Primary") : new System.Windows.Media.ImageBrush(img) { Stretch = System.Windows.Media.Stretch.UniformToFill };
+        UserInitials.Visibility = img is null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void Avatar_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Escolher sua foto", Filter = "Imagens (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp" };
+        if (dlg.ShowDialog() != true) return;
+        try
+        {
+            var png = Avatar.FromFile(dlg.FileName);
+            App.S.Auth.SetAvatar(App.User.Id, png);
+            App.User.Avatar = png;
+            ShowAvatar();
+        }
+        catch (Exception ex) { Ui.Error(ex.Message); }
+    }
+
+    void AvatarRemove_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Ui.Try(() => App.S.Auth.SetAvatar(App.User.Id, null))) return;
+        App.User.Avatar = null;
+        ShowAvatar();
     }
 
     void ChangePassword_Click(object sender, RoutedEventArgs e) => LoginWindow.ChangePassword(this, App.User.Id, forced: false);

@@ -1,4 +1,4 @@
-using NewStar.Core.Models;
+﻿using NewStar.Core.Models;
 using NewStar.Core.Services;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -149,8 +149,20 @@ public static class PdfReports
 
                 col.Item().PaddingTop(4).Column(w =>
                 {
-                    w.Item().Text($"Termos de Garantia ({os.WarrantyDays} dias):").Bold();
-                    w.Item().Text($"A garantia de {os.WarrantyDays} dias cobre exclusivamente o serviço executado e as peças substituídas nesta OS{(os.WarrantyExpiresAt is { } e ? $" (Válida até {Date(e)})" : "")}. Não cobre mau uso, quedas, oscilações de energia, umidade ou violação do lacre por terceiros. Equipamentos não retirados em até 90 dias após o aviso de conclusão poderão ser destinados para cobrir custos do serviço.").FontSize(8).FontColor(Muted);
+                    w.Item().Text("TERMOS DE GARANTIA E CONDIÇÕES DO SERVIÇO").Bold();
+                    var validity = os.WarrantyExpiresAt is { } e ? $" (válida até {Date(e)})" : "";
+                    void Clause(string number, string title, string text) =>
+                        w.Item().PaddingTop(2).Text(t =>
+                        {
+                            t.DefaultTextStyle(x => x.FontSize(8).FontColor(Muted));
+                            t.Span($"{number} {title}: ").Bold();
+                            t.Span(text);
+                        });
+                    Clause("1.", "Da garantia", $"A garantia contratual é de {os.WarrantyDays} ({os.WarrantyDays}) dias, contados da data da entrega do equipamento{validity}, e abrange exclusivamente o serviço executado e as peças substituídas nesta Ordem de Serviço, nos termos do art. 26 do Código de Defesa do Consumidor.");
+                    Clause("2.", "Da exclusão da garantia", "A garantia não cobre defeitos decorrentes de mau uso, quedas, impactos, contato com líquidos ou umidade, oscilações ou descargas de energia, instalação inadequada, violação do lacre ou intervenção de terceiros não autorizados, nem defeitos diversos daquele objeto desta OS.");
+                    Clause("3.", "Da retirada do equipamento", "Concluído o serviço (ou recusado o orçamento), o CLIENTE será comunicado por telefone, WhatsApp, e-mail ou outro meio de contato informado no cadastro, e disporá do prazo de 90 (noventa) dias, contados da data desse aviso, para retirar o equipamento, mediante apresentação deste documento e pagamento dos valores devidos.");
+                    Clause("4.", "Do equipamento não retirado", "Expirado o prazo do item 3 sem a retirada, o equipamento será considerado abandonado, ficando a EMPRESA autorizada a lhe dar a destinação legal cabível, inclusive venda, descarte ou aproveitamento de peças, para ressarcimento do serviço prestado, das despesas de guarda e dos demais custos, sem que caiba ao CLIENTE qualquer indenização, ressalvado o direito ao saldo eventualmente apurado, se houver.");
+                    Clause("5.", "Da ciência", "O CLIENTE declara ter lido e concordado com as condições acima ao assinar este documento ou ao retirar o equipamento.");
                 });
             });
 

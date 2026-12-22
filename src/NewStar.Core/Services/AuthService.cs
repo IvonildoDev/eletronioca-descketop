@@ -1,4 +1,4 @@
-using NewStar.Core.Data;
+﻿using NewStar.Core.Data;
 using NewStar.Core.Models;
 
 namespace NewStar.Core.Services;
@@ -42,6 +42,10 @@ public class AuthService
             "UPDATE users SET password_hash=@h, must_change_password=0, updated_at=datetime('now','localtime') WHERE id=@id",
             new { h = BCrypt.Net.BCrypt.HashPassword(newPassword, 10), id = userId }));
     }
+
+    /// <summary>Define (ou remove, com null) a foto de perfil do usuário.</summary>
+    public void SetAvatar(long userId, byte[]? png) =>
+        _db.Run(u => u.Exec("UPDATE users SET avatar=@a, updated_at=datetime('now','localtime') WHERE id=@id", new { a = png, id = userId }));
 
     static void CheckPassword(string? password)
     {

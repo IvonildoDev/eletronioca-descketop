@@ -1,9 +1,12 @@
-namespace NewStar.Core.Data;
+﻿namespace NewStar.Core.Data;
 
 /// <summary>Esquema SQLite. Datas em texto "yyyy-MM-dd HH:mm:ss" (hora local), dinheiro em REAL arredondado em 2 casas.</summary>
 internal static class Schema
 {
-    public const int Version = 1;
+    public const int Version = 2;
+
+    /// <summary>Foto de perfil do usuário (PNG 128x128).</summary>
+    public const string V2 = "ALTER TABLE users ADD COLUMN avatar BLOB;";
 
     public const string V1 = """
     CREATE TABLE users (

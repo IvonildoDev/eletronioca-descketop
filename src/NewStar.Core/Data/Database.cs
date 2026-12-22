@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using Dapper;
 using Microsoft.Data.Sqlite;
 
@@ -83,6 +83,7 @@ public sealed class Database
         if (version >= Schema.Version) return;
         using var transaction = connection.BeginTransaction();
         if (version < 1) connection.Execute(Schema.V1, transaction: transaction);
+        if (version < 2) connection.Execute(Schema.V2, transaction: transaction);
         connection.Execute($"PRAGMA user_version = {Schema.Version}", transaction: transaction);
         transaction.Commit();
     }
