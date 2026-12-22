@@ -7,3 +7,4 @@ publicado/
 *.db-wal
 *.db-shm
 TestResults/
+instalador/saida/
